@@ -2,19 +2,19 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 
-// ────────────────────────────────────────────────────────────────────────────
-//  ✏️  EDIT THE SECRET ARTICLE HERE
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+//  âï¸  EDIT THE SECRET ARTICLE HERE
 //
-//  Austin — this is the ONLY place you touch to write the real article.
+//  Austin â this is the ONLY place you touch to write the real article.
 //  Replace `title`, `subtitle`, and the `body` paragraphs (one string per
 //  paragraph) with whatever you want. It's plain text; leave the rest alone.
-// ────────────────────────────────────────────────────────────────────────────
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 const SECRET_ARTICLE = {
   title: "[ CLASSIFIED ]",
   subtitle: "ICE CREAM SANDWICH PROTOCOL // EYES ONLY",
   body: [
-    "// PLACEHOLDER — this is where Austin's secret article goes.",
-    "You found it. The chest was never about the ice cream. The ice cream was about the chest. Or something — honestly the real article hasn't been written yet, which is exactly why you're reading this beautifully redacted placeholder instead.",
+    "// PLACEHOLDER â this is where Austin's secret article goes.",
+    "You found it. The chest was never about the ice cream. The ice cream was about the chest. Or something â honestly the real article hasn't been written yet, which is exactly why you're reading this beautifully redacted placeholder instead.",
     "When Austin writes the real thing, it drops in right here: open components/IceCreamMode.jsx, find the SECRET_ARTICLE constant at the top, and swap these words for the truth. The dossier will reassemble itself.",
     "Until then: Ice Cream Sandwich Mode remains active. Tell no one. Or tell everyone. The protocol is flexible.",
   ],
@@ -30,19 +30,19 @@ const IMG = {
 };
 
 // Typed terminal copy
-const TAG_TEXT = ">> ICE CREAM SANDWICH……\n>> MODE ACTIVATED……█";
-const XMIT_TEXT = "Rodgers…Terminated. Target: Denver. Initiating Foggy Night Protocol…";
+const TAG_TEXT = "Ice cream sandwich mode activated";
+const XMIT_TEXT = "Rodgersâ¦Terminated. Target: Denver. Initiating Foggy Night Protocolâ¦";
 
 // Timeline (ms)
 const CHEST_OPEN_MS = 650;
-const HAPPY_HOLD_MS = 3000; // happy → terminator
-const TERM_HOLD_MS = 2600; // terminator → eye zoom
-const ZOOM_MS = 1500; // eye-zoom duration → transmission
-const XMIT_PAUSE_MS = 1700; // after line finishes typing → article
+const HAPPY_HOLD_MS = 3000; // happy â terminator
+const TERM_HOLD_MS = 4000; // terminator â eye zoom
+const ZOOM_MS = 1500; // eye-zoom duration â transmission
+const XMIT_PAUSE_MS = 1700; // after line finishes typing â article
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// ── Synthesized Web Audio engine (no audio files) ───────────────────────────
+// ââ Synthesized Web Audio engine (no audio files) âââââââââââââââââââââââââââ
 // Lazily creates/resumes an AudioContext on first user gesture (chest click),
 // so autoplay policies are respected. Every call is wrapped so audio failures
 // never break the experience.
@@ -157,9 +157,9 @@ function makeAudioEngine() {
   };
 }
 
-// ── Terminal typewriter ─────────────────────────────────────────────────────
+// ââ Terminal typewriter âââââââââââââââââââââââââââââââââââââââââââââââââââââ
 // Types text character-by-character with a blinking cursor. Pauses longer on
-// "…" / "." for computer-terminal cadence and fires onTick per visible char.
+// "â¦" / "." for computer-terminal cadence and fires onTick per visible char.
 function Typewriter({ text, speed = 55, className, onTick, onDone }) {
   const [n, setN] = useState(0);
   const tickRef = useRef(onTick);
@@ -192,7 +192,7 @@ function Typewriter({ text, speed = 55, className, onTick, onDone }) {
       if (ch && ch !== " " && ch !== "\n" && tickRef.current) tickRef.current();
       if (i < text.length) {
         let d = speed;
-        if (ch === "…") d = speed * 8;
+        if (ch === "â¦") d = speed * 8;
         else if (ch === "." || ch === ":") d = speed * 5;
         else if (ch === "\n") d = speed * 4;
         timer = setTimeout(step, d);
@@ -211,14 +211,14 @@ function Typewriter({ text, speed = 55, className, onTick, onDone }) {
     <span className={className}>
       {text.slice(0, n)}
       <span className="ic-caret" aria-hidden="true">
-        ▮
+        â®
       </span>
     </span>
   );
 }
 
 export default function IceCreamMode() {
-  // phase: sleep → opening → ready → happy → terminator → zoom → transmission → article
+  // phase: sleep â opening â ready â happy â terminator â zoom â transmission â article
   const [phase, setPhase] = useState("sleep");
   const [dragging, setDragging] = useState(false);
   const [near, setNear] = useState(false);
@@ -260,7 +260,7 @@ export default function IceCreamMode() {
 
   const beepTick = useCallback(() => getAudio().tick(), []);
 
-  // ── Chest → sandwich ──────────────────────────────────────────────────────
+  // ââ Chest â sandwich ââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const openChest = useCallback(() => {
     if (phase !== "sleep") return;
     // First user gesture: unlock/resume audio, then play the open sound.
@@ -285,7 +285,7 @@ export default function IceCreamMode() {
     }, CHEST_OPEN_MS);
   }, [phase]);
 
-  // ── Drag ──────────────────────────────────────────────────────────────────
+  // ââ Drag ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const headPoint = (sr) => {
     const mr = mikeRef.current.getBoundingClientRect();
     return {
@@ -340,7 +340,7 @@ export default function IceCreamMode() {
     }
   };
 
-  // ── Success timeline ────────────────────────────────────────────────────────
+  // ââ Success timeline ââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const succeed = () => {
     const audio = getAudio();
     setNear(false);
@@ -380,7 +380,7 @@ export default function IceCreamMode() {
     setPhase("sleep");
   };
 
-  // ── Derived visuals ──────────────────────────────────────────────────────────
+  // ââ Derived visuals ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const isTerminator =
     phase === "terminator" ||
     phase === "zoom" ||
@@ -417,7 +417,7 @@ export default function IceCreamMode() {
         <div className="ic-floor" />
         <div className="ic-vignette" />
 
-        {/* Mike — TOP of the stage */}
+        {/* Mike â TOP of the stage */}
         <div className="ic-mikeSlot">
           <div
             className={
@@ -438,17 +438,17 @@ export default function IceCreamMode() {
             )}
             {phase === "happy" && (
               <div className="ic-sparkles" aria-hidden="true">
-                <span>✦</span>
-                <span>✧</span>
-                <span>★</span>
-                <span>✦</span>
+                <span>â¦</span>
+                <span>â§</span>
+                <span>â</span>
+                <span>â¦</span>
                 <span className="ic-yum">yum</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* Chest — BOTTOM of the stage */}
+        {/* Chest â BOTTOM of the stage */}
         <div
           ref={chestRef}
           className={"ic-chest" + (chestOpen ? " is-open" : "")}
@@ -505,13 +505,13 @@ export default function IceCreamMode() {
           <div className="ic-flare" style={{ left: eye.x + "px", top: eye.y + "px" }} />
         )}
 
-        {/* Transmission terminal — typed line before the secret article */}
+        {/* Transmission terminal â typed line before the secret article */}
         {phase === "transmission" && (
           <div className="ic-transmission">
             <div className="ic-terminal ic-xmit">
               <div className="ic-xmit-boot">
-                <div>&gt; ESTABLISHING SECURE UPLINK……………… OK</div>
-                <div>&gt; DECRYPTING TARGET DOSSIER……………… OK</div>
+                <div>&gt; ESTABLISHING SECURE UPLINKâ¦â¦â¦â¦â¦â¦ OK</div>
+                <div>&gt; DECRYPTING TARGET DOSSIERâ¦â¦â¦â¦â¦â¦ OK</div>
                 <div>&gt;</div>
               </div>
               <Typewriter
@@ -554,13 +554,13 @@ export default function IceCreamMode() {
           aria-pressed={muted}
           title={muted ? "Sound off" : "Sound on"}
         >
-          {muted ? "🔇" : "🔊"}
+          {muted ? "ð" : "ð"}
         </button>
 
         {/* Replay */}
         {showReplay && (
           <button className="ic-replay" onClick={reset} type="button">
-            ↻ Replay
+            â» Replay
           </button>
         )}
       </div>
@@ -579,7 +579,7 @@ const CSS = `
   box-shadow:inset 0 10px 30px rgba(0,0,0,.4);}
 .ic-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);}
 
-/* Mike — vertical layout, top-center */
+/* Mike â vertical layout, top-center */
 .ic-mikeSlot{position:absolute;left:50%;top:3%;transform:translateX(-50%);width:clamp(180px,42%,340px);z-index:3;}
 .ic-mikeWrap{position:relative;width:100%;will-change:transform;}
 .ic-mike{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));}
@@ -609,7 +609,7 @@ const CSS = `
 .ic-yum{color:#fff !important;font-family:var(--font-oswald),sans-serif;font-weight:700;font-size:22px !important;top:26% !important;left:40% !important;animation:ic-yum 1.4s ease-out forwards !important;text-shadow:0 2px 8px rgba(0,0,0,.6) !important;}
 @keyframes ic-yum{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
 
-/* Chest — bottom-center */
+/* Chest â bottom-center */
 .ic-chest{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:clamp(118px,26%,210px);aspect-ratio:1/0.82;z-index:2;cursor:pointer;transition:transform .2s;}
 .ic-chest:hover{transform:translateX(-50%) translateY(-3px) scale(1.02);}
 .ic-chest:focus-visible{outline:3px solid #6aa9ff;outline-offset:4px;border-radius:8px;}

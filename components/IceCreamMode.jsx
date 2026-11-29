@@ -407,11 +407,6 @@ export default function IceCreamMode() {
     <div className="ic-root">
       <style>{CSS}</style>
 
-      <div className="ic-head">
-        <h1 className="ic-title">Ice Cream Mode</h1>
-        <p className="ic-sub">Shhh… he&apos;s sleeping. Maybe don&apos;t wake him. (Wake him.)</p>
-      </div>
-
       <div
         className="ic-stage"
         ref={sceneRef}
@@ -575,11 +570,8 @@ export default function IceCreamMode() {
 
 const CSS = `
 .ic-root{max-width:1000px;margin:0 auto;padding:24px 16px 48px;font-family:var(--font-inter),system-ui,sans-serif;}
-.ic-head{text-align:center;margin-bottom:16px;}
-.ic-title{font-family:var(--font-oswald),sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(28px,6vw,44px);color:#e8eef4;}
-.ic-sub{color:#9aa6b2;font-size:14px;margin-top:4px;}
 
-.ic-stage{position:relative;width:100%;height:clamp(440px,72vh,700px);height:max(360px, min(clamp(440px,72vh,700px), calc(100svh - 230px)));border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.05);}
+.ic-stage{position:relative;width:100%;height:clamp(440px,72vh,700px);height:max(360px, min(clamp(440px,72vh,700px), calc(100svh - 150px)));border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.05);}
 .ic-backdrop{position:absolute;inset:0;background:
   radial-gradient(130% 90% at 50% 8%, #2a3447 0%, #1a2130 42%, #10141d 100%);}
 .ic-floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:
@@ -648,13 +640,13 @@ const CSS = `
 .ic-redflash{position:absolute;inset:0;z-index:18;background:radial-gradient(circle at 50% 24%,rgba(255,40,40,.9),rgba(140,0,0,.4) 40%,transparent 72%);mix-blend-mode:screen;animation:ic-flash 2.6s ease-out forwards;pointer-events:none;}
 @keyframes ic-flash{0%{opacity:0}8%{opacity:1}18%{opacity:.2}24%{opacity:.9}34%{opacity:.35}100%{opacity:.35}}
 /* Positioned low + clear of Mike's face (Mike sits at the top of the stage) */
-.ic-tagline{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(92%,560px);z-index:19;text-align:left;pointer-events:none;}
+.ic-tagline{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:min(92vw,520px);max-width:520px;box-sizing:border-box;z-index:19;text-align:center;pointer-events:none;}
 .ic-tagline.is-fade{animation:ic-fadeout .6s ease forwards;}
 @keyframes ic-fadeout{to{opacity:0}}
 .ic-tag-term{display:block;background:linear-gradient(180deg,rgba(28,0,0,.82),rgba(12,0,0,.9));border:1px solid rgba(255,70,70,.5);border-left:4px solid #ff3b3b;border-radius:8px;padding:14px 16px;font-weight:700;font-size:clamp(13px,3.6vw,28px);line-height:1.35;letter-spacing:.08em;box-shadow:0 0 30px rgba(255,40,40,.35),inset 0 0 40px rgba(255,0,0,.08);position:relative;overflow:hidden;animation:ic-slam .45s cubic-bezier(.2,1.4,.4,1) both;}
 .ic-tag-term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 3px,rgba(0,0,0,0) 4px);mix-blend-mode:multiply;animation:ic-scan 6s linear infinite;}
 @keyframes ic-scan{to{background-position:0 120px}}
-@keyframes ic-slam{0%{opacity:0;transform:translateX(-50%) scale(1.25);filter:blur(5px)}100%{opacity:1;transform:translateX(-50%) scale(1);filter:blur(0)}}
+@keyframes ic-slam{0%{opacity:0;transform:scale(1.25);filter:blur(5px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
 
 /* Eye zoom flare */
 .ic-flare{position:absolute;z-index:19;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0%,#ff2a2a 28%,#8b0000 70%,#5a0000 100%);box-shadow:0 0 40px 20px rgba(255,40,40,.8);animation:ic-grow ${ZOOM_MS}ms cubic-bezier(.7,0,.84,0) forwards;pointer-events:none;}
@@ -663,7 +655,7 @@ const CSS = `
 /* Transmission terminal screen */
 .ic-transmission{position:absolute;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;padding:clamp(14px,4vw,24px);background:radial-gradient(circle at 50% 42%,#2a0000,#120000 70%,#060000);animation:ic-artin .5s ease forwards;overflow:hidden;}
 .ic-transmission::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,0,0,.22) 3px,rgba(0,0,0,0) 4px);animation:ic-scan 6s linear infinite;}
-.ic-xmit{max-width:680px;width:100%;font-size:clamp(12px,3vw,22px);line-height:1.6;}
+.ic-xmit{max-width:min(92vw,560px);width:100%;box-sizing:border-box;font-size:clamp(12px,3vw,22px);line-height:1.6;}
 .ic-xmit-boot{color:#9a2a2a;text-shadow:0 0 5px rgba(255,40,40,.35);font-size:clamp(11px,2.6vw,15px);opacity:.75;margin-bottom:14px;animation:ic-bootin .4s ease both;}
 @keyframes ic-bootin{from{opacity:0}to{opacity:.75}}
 .ic-xmit-body{display:block;color:#ff6a6a;text-shadow:0 0 8px rgba(255,50,50,.7),0 0 18px rgba(255,40,40,.4);font-weight:700;}

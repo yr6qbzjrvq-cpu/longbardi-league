@@ -579,7 +579,7 @@ const CSS = `
 .ic-title{font-family:var(--font-oswald),sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(28px,6vw,44px);color:#e8eef4;}
 .ic-sub{color:#9aa6b2;font-size:14px;margin-top:4px;}
 
-.ic-stage{position:relative;width:100%;height:clamp(440px,72vh,700px);height:min(clamp(440px,72vh,700px), calc(100svh - 150px));border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.05);}
+.ic-stage{position:relative;width:100%;height:clamp(440px,72vh,700px);height:max(360px, min(clamp(440px,72vh,700px), calc(100svh - 230px)));border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.05);}
 .ic-backdrop{position:absolute;inset:0;background:
   radial-gradient(130% 90% at 50% 8%, #2a3447 0%, #1a2130 42%, #10141d 100%);}
 .ic-floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:

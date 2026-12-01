@@ -666,6 +666,16 @@ const CSS = `
 .stk-big{font-family:var(--font-oswald),sans-serif;font-weight:700;font-size:34px;color:#ffd23f;line-height:1;}
 .stk-lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8894a2;margin-top:2px;}
 
+/* light site theme: the dark game card stays as-is, but the page chrome
+   around it (title, subtitle, HUD) needs readable dark-on-light colors */
+html:not(.dark) .stk-title{color:#0b2345;text-shadow:none;}
+html:not(.dark) .stk-sub{color:#44566a;}
+html:not(.dark) .stk-hud-num{color:#b8860b;}
+html:not(.dark) .stk-hud-lbl,html:not(.dark) .stk-lbl{color:#5a6a7b;}
+html:not(.dark) .stk-best{color:#1f3350;background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.18);}
+html:not(.dark) .stk-mute{color:#1f3350;background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.18);}
+html:not(.dark) .stk-mute:hover{background:rgba(0,0,0,.1);}
+
 @keyframes stk-fade{from{opacity:0}to{opacity:1}}
 @keyframes stk-pop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
 @keyframes stk-slam{0%{opacity:0;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}

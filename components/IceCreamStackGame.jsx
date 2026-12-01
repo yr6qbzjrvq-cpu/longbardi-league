@@ -16,6 +16,9 @@ const IMG = {
   sleeping: "/mike/mike_sleeping.webp",
 };
 
+// The real ice cream sandwich photo used as the visual for every stacked block.
+const SANDWICH_SRC = "/mike/icecream.webp";
+
 // Height milestones (by sandwiches stacked). Progressive Steelers playoff run.
 const MILESTONES = {
   5: { text: "PLAYOFF BERTH!", sub: "The Steelers are dancing in January", img: IMG.happy, tier: 1 },
@@ -41,6 +44,7 @@ export default function IceCreamStackGame() {
   const gRef = useRef(null);
   const rafRef = useRef(0);
   const audioRef = useRef(null);
+  const imgRef = useRef(null);
 
   const [phase, setPhase] = useState("ready"); // ready | playing | milestone | over
   const [score, setScore] = useState(0);
@@ -52,6 +56,14 @@ export default function IceCreamStackGame() {
   const phaseRef = useRef("ready");
   useEffect(() => { mutedRef.current = muted; }, [muted]);
   useEffect(() => { phaseRef.current = phase; }, [phase]);
+
+  // Preload the ice cream sandwich photo (drawn into each block once loaded).
+  useEffect(() => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = SANDWICH_SRC;
+    imgRef.current = img;
+  }, []);
 
   // ── Best score (localStorage, guarded) ──────────────────────────────────
   useEffect(() => {
@@ -147,6 +159,27 @@ export default function IceCreamStackGame() {
 
   // ── Drawing ──────────────────────────────────────────────────────────────
   const drawSandwich = useCallback((ctx, x, y, w, h, idx, bright) => {
+    const _img = imgRef.current;
+    if (_img && _img.complete && _img.naturalWidth > 0) {
+      // Real ice cream sandwich photo, object-fit:cover into this block's rect.
+      const rad = Math.min(5, h * 0.12);
+      ctx.save();
+      roundRect(ctx, x, y, w, h, rad);
+      ctx.clip();
+      const iw = _img.naturalWidth, ih = _img.naturalHeight;
+      const ta = w / h, ia = iw / ih;
+      let sx, sy, sw, sh;
+      if (ia > ta) { sh = ih; sw = ih * ta; sx = (iw - sw) / 2; sy = 0; }
+      else { sw = iw; sh = iw / ta; sx = 0; sy = (ih - sh) / 2; }
+      ctx.drawImage(_img, sx, sy, sw, sh, x, y, w, h);
+      if (bright) { ctx.fillStyle = "rgba(255,255,255,0.30)"; ctx.fillRect(x, y, w, h); }
+      ctx.restore();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(0,0,0,0.3)";
+      roundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rad);
+      ctx.stroke();
+      return;
+    }
     const crustH = h * 0.27;
     const tint = Math.sin(idx * 0.5) * 6;
     const crust1 = `hsl(${24 + tint}, 55%, ${bright ? 26 : 19}%)`;

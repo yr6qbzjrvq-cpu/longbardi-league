@@ -16,9 +16,6 @@ const IMG = {
   sleeping: "/mike/mike_sleeping.webp",
 };
 
-// The real ice cream sandwich photo used as the visual for every stacked block.
-const SANDWICH_SRC = "/mike/icecream.webp";
-
 // Height milestones (by sandwiches stacked). Progressive Steelers playoff run.
 const MILESTONES = {
   5: { text: "PLAYOFF BERTH!", sub: "The Steelers are dancing in January", img: IMG.happy, tier: 1 },
@@ -44,7 +41,6 @@ export default function IceCreamStackGame() {
   const gRef = useRef(null);
   const rafRef = useRef(0);
   const audioRef = useRef(null);
-  const imgRef = useRef(null);
 
   const [phase, setPhase] = useState("ready"); // ready | playing | milestone | over
   const [score, setScore] = useState(0);
@@ -56,14 +52,6 @@ export default function IceCreamStackGame() {
   const phaseRef = useRef("ready");
   useEffect(() => { mutedRef.current = muted; }, [muted]);
   useEffect(() => { phaseRef.current = phase; }, [phase]);
-
-  // Preload the ice cream sandwich photo (drawn into each block once loaded).
-  useEffect(() => {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = SANDWICH_SRC;
-    imgRef.current = img;
-  }, []);
 
   // ── Best score (localStorage, guarded) ──────────────────────────────────
   useEffect(() => {
@@ -159,66 +147,147 @@ export default function IceCreamStackGame() {
 
   // ── Drawing ──────────────────────────────────────────────────────────────
   const drawSandwich = useCallback((ctx, x, y, w, h, idx, bright) => {
-    const _img = imgRef.current;
-    if (_img && _img.complete && _img.naturalWidth > 0) {
-      // Real ice cream sandwich photo, object-fit:cover into this block's rect.
-      const rad = Math.min(5, h * 0.12);
-      ctx.save();
-      roundRect(ctx, x, y, w, h, rad);
-      ctx.clip();
-      const iw = _img.naturalWidth, ih = _img.naturalHeight;
-      const ta = w / h, ia = iw / ih;
-      let sx, sy, sw, sh;
-      if (ia > ta) { sh = ih; sw = ih * ta; sx = (iw - sw) / 2; sy = 0; }
-      else { sw = iw; sh = iw / ta; sx = 0; sy = (ih - sh) / 2; }
-      ctx.drawImage(_img, sx, sy, sw, sh, x, y, w, h);
-      if (bright) { ctx.fillStyle = "rgba(255,255,255,0.30)"; ctx.fillRect(x, y, w, h); }
-      ctx.restore();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(0,0,0,0.3)";
-      roundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, rad);
-      ctx.stroke();
-      return;
-    }
-    const crustH = h * 0.27;
-    const tint = Math.sin(idx * 0.5) * 6;
-    const crust1 = `hsl(${24 + tint}, 55%, ${bright ? 26 : 19}%)`;
-    const crust2 = `hsl(${22 + tint}, 58%, ${bright ? 20 : 14}%)`;
-    const cream = `hsl(${42 + tint}, ${bright ? 85 : 72}%, ${bright ? 92 : 88}%)`;
-    const r = Math.min(5, h * 0.12);
-    // body
+    const r = Math.min(6, h * 0.16, w * 0.5);
+    const tint = Math.sin(idx * 0.7) * 4;   // subtle per-block hue drift
+    const lift = bright ? 6 : 0;            // brighten the active (held) block
+    const small = h < 13 || w < 14;
+
+    // layer bands: thick chocolate wafers top & bottom, cream in the middle
+    const topH = h * 0.30;
+    const botH = h * 0.30;
+    const creamY = y + topH;
+    const creamH = h - topH - botH;
+
+    // deep chocolate wafer tones (matte, shaded)
+    const chHi  = "hsl(" + (26 + tint) + ", 46%, " + (21 + lift) + "%)"; // lit edge
+    const chMid = "hsl(" + (24 + tint) + ", 50%, " + (15 + lift) + "%)"; // body
+    const chLo  = "hsl(" + (22 + tint) + ", 56%, " + (9 + lift)  + "%)"; // deep interior
+    const chEdge = "hsla(" + (31 + tint) + ", 46%, " + (34 + lift) + "%, 0.85)";
+    // vanilla cream tones
+    const crLight = "hsl(" + (43 + tint) + ", 44%, 93%)";
+    const crMid   = "hsl(" + (41 + tint) + ", 40%, 87%)";
+    const crShade = "hsl(" + (37 + tint) + ", 32%, 78%)";
+
+    // ---- soft drop shadow under the whole block (depth) ----
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.38)";
+    ctx.shadowBlur = Math.max(3, h * 0.2);
+    ctx.shadowOffsetY = Math.max(2, h * 0.09);
+    ctx.fillStyle = chMid;
+    roundRect(ctx, x, y, w, h, r);
+    ctx.fill();
+    ctx.restore();
+
+    // ---- clip to this block's rect so slicing crops the drawing cleanly ----
     ctx.save();
     roundRect(ctx, x, y, w, h, r);
     ctx.clip();
-    // cream middle
-    ctx.fillStyle = cream;
-    ctx.fillRect(x, y, w, h);
-    // top crust
-    const gt = ctx.createLinearGradient(0, y, 0, y + crustH);
-    gt.addColorStop(0, crust1); gt.addColorStop(1, crust2);
-    ctx.fillStyle = gt;
-    ctx.fillRect(x, y, w, crustH);
-    // bottom crust
-    const gb = ctx.createLinearGradient(0, y + h - crustH, 0, y + h);
-    gb.addColorStop(0, crust2); gb.addColorStop(1, crust1);
-    ctx.fillStyle = gb;
-    ctx.fillRect(x, y + h - crustH, w, crustH);
-    // cookie dots
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    const dots = Math.max(2, Math.floor(w / (h * 0.9)));
-    const dr = Math.max(1, h * 0.05);
-    for (let i = 0; i < dots; i++) {
-      const dx = x + ((i + 0.5) / dots) * w;
-      ctx.beginPath(); ctx.arc(dx, y + crustH * 0.5, dr, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.arc(dx, y + h - crustH * 0.5, dr, 0, 7); ctx.fill();
+
+    // cream middle: vertical gradient, shaded where it meets the wafers
+    const gc = ctx.createLinearGradient(0, creamY, 0, creamY + creamH);
+    gc.addColorStop(0, crShade);
+    gc.addColorStop(0.2, crMid);
+    gc.addColorStop(0.5, crLight);
+    gc.addColorStop(0.8, crMid);
+    gc.addColorStop(1, crShade);
+    ctx.fillStyle = gc;
+    ctx.fillRect(x, creamY - 1, w, creamH + 2);
+
+    // faint cream texture streaks so it reads as ice cream, not flat white
+    if (!small) {
+      ctx.save();
+      ctx.globalAlpha = 0.045;
+      ctx.strokeStyle = "#6b5a33";
+      ctx.lineWidth = Math.max(0.5, w * 0.004);
+      const streaks = Math.max(3, Math.floor(w / (h * 0.55)));
+      for (let i = 1; i < streaks; i++) {
+        const sx = x + (i / streaks) * w + Math.sin(i * 2.3 + idx) * h * 0.06;
+        ctx.beginPath();
+        ctx.moveTo(sx, creamY + creamH * 0.22);
+        ctx.lineTo(sx, creamY + creamH * 0.78);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    // cream sheen
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.fillRect(x, y + crustH, w, h * 0.06);
-    ctx.restore();
-    // outline
+
+    // bright sheen just below the top wafer
+    ctx.fillStyle = "rgba(255,255,255,0.4)";
+    ctx.fillRect(x, creamY + creamH * 0.14, w, Math.max(1, creamH * 0.1));
+
+    // ---- top chocolate wafer ----
+    const gt = ctx.createLinearGradient(0, y, 0, creamY);
+    gt.addColorStop(0, chHi);
+    gt.addColorStop(0.3, chMid);
+    gt.addColorStop(1, chLo);
+    ctx.fillStyle = gt;
+    ctx.fillRect(x, y, w, topH);
+    ctx.fillStyle = chEdge; // lit top rim
+    ctx.fillRect(x, y, w, Math.max(1, h * 0.035));
+
+    // ---- bottom chocolate wafer ----
+    const gb = ctx.createLinearGradient(0, y + h - botH, 0, y + h);
+    gb.addColorStop(0, chLo);
+    gb.addColorStop(0.7, chMid);
+    gb.addColorStop(1, chHi);
+    ctx.fillStyle = gb;
+    ctx.fillRect(x, y + h - botH, w, botH);
+
+    // soft inner shadow on the cream where each wafer presses in
+    const shTop = ctx.createLinearGradient(0, creamY, 0, creamY + creamH * 0.22);
+    shTop.addColorStop(0, "rgba(54,36,8,0.3)");
+    shTop.addColorStop(1, "rgba(54,36,8,0)");
+    ctx.fillStyle = shTop;
+    ctx.fillRect(x, creamY, w, creamH * 0.22);
+    const shBot = ctx.createLinearGradient(0, creamY + creamH, 0, creamY + creamH * 0.78);
+    shBot.addColorStop(0, "rgba(54,36,8,0.3)");
+    shBot.addColorStop(1, "rgba(54,36,8,0)");
+    ctx.fillStyle = shBot;
+    ctx.fillRect(x, creamY + creamH * 0.78, w, creamH * 0.22);
+
+    // ---- the signature grid of punched dimple holes on both wafers ----
+    const cols = Math.max(2, Math.round(w / (h * 0.62)));
+    const hr = Math.max(1, h * 0.05);
+    const topRowY = y + topH * 0.5;
+    const botRowY = y + h - botH * 0.5;
+    for (let i = 0; i < cols; i++) {
+      const hx = x + ((i + 0.5) / cols) * w;
+      const rows = [topRowY, botRowY];
+      for (let j = 0; j < rows.length; j++) {
+        const hy = rows[j];
+        // dark radial = the recessed hole
+        const hg = ctx.createRadialGradient(hx - hr * 0.3, hy - hr * 0.3, hr * 0.1, hx, hy, hr);
+        hg.addColorStop(0, "rgba(0,0,0,0.5)");
+        hg.addColorStop(0.65, "rgba(0,0,0,0.34)");
+        hg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+        ctx.fill();
+        // lit lower rim = embossed, 3D look
+        if (!small) {
+          ctx.strokeStyle = chEdge;
+          ctx.lineWidth = Math.max(0.5, hr * 0.3);
+          ctx.beginPath();
+          ctx.arc(hx, hy, hr * 0.78, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // brighten the whole active block slightly when it is the held piece
+    if (bright) {
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      ctx.fillRect(x, y, w, h);
+    }
+
+    ctx.restore(); // end clip
+
+    // ---- edge highlight + outline so it reads as a solid 3D object ----
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(0,0,0,0.3)";
+    ctx.strokeStyle = "rgba(255,255,255,0.13)";
+    roundRect(ctx, x + 0.9, y + 0.9, w - 1.8, h - 1.8, r);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,0.42)";
     roundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, r);
     ctx.stroke();
   }, []);
@@ -314,10 +383,9 @@ export default function IceCreamStackGame() {
 
   // ── Milestone trigger ──────────────────────────────────────────────────
   const triggerMilestone = useCallback((g, m) => {
+    // Non-blocking celebration: announce the milestone, but keep play running.
     setMilestone(m);
-    setPhase("milestone");
-    phaseRef.current = "milestone";
-    g.celebrateUntil = performance.now() + 1900;
+    g.celebrateUntil = performance.now() + 1800;
     sfxFanfare(m.tier);
     // sandwich shower
     const count = 18 + m.tier * 10;
@@ -359,6 +427,8 @@ export default function IceCreamStackGame() {
   const endGame = useCallback((g) => {
     setPhase("over");
     phaseRef.current = "over";
+    g.celebrateUntil = 0;
+    setMilestone(null);
     sfxBuzzer();
     setBest((b) => {
       if (g.score > b) { saveBest(g.score); return g.score; }
@@ -443,7 +513,6 @@ export default function IceCreamStackGame() {
     const p = phaseRef.current;
     if (p === "ready" || p === "over") { startGame(); return; }
     if (p === "playing") { drop(); return; }
-    // during "milestone" taps are ignored (celebration is non-blocking)
   }, [ensureAudio, startGame, drop]);
 
   // ── Main loop + resize ───────────────────────────────────────────────────
@@ -516,10 +585,9 @@ export default function IceCreamStackGame() {
         });
         g.particles = g.particles.filter((p) => p.life > 0 && p.y < g.H + 120);
 
-        // end milestone
-        if (ph === "milestone" && now >= g.celebrateUntil) {
-          phaseRef.current = "playing";
-          setPhase("playing");
+        // retire the non-blocking milestone toast once it has run its course
+        if (g.celebrateUntil && now >= g.celebrateUntil) {
+          g.celebrateUntil = 0;
           setMilestone(null);
         }
 
@@ -606,7 +674,7 @@ export default function IceCreamStackGame() {
           </div>
         )}
 
-        {phase === "milestone" && milestone && (
+        {milestone && phase !== "over" && (
           <div className={"stk-overlay stk-milestone tier-" + milestone.tier} aria-live="polite">
             <img className="stk-mike" src={milestone.img} alt="Coach Mike celebrates" draggable={false} />
             <div className="stk-banner">
@@ -680,8 +748,8 @@ const CSS = `
 .stk-btn-red:hover{background:#e01339;}
 
 /* milestone */
-.stk-milestone{flex-direction:column;gap:10px;animation:stk-fade .25s ease;}
-.stk-mike{width:46%;max-width:210px;height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55));animation:stk-pop .5s cubic-bezier(.2,1.5,.4,1) both;}
+.stk-milestone{flex-direction:column;gap:8px;justify-content:flex-start;padding-top:6%;animation:stk-toast 1.8s ease forwards;}
+.stk-mike{width:40%;max-width:180px;height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55));animation:stk-pop .5s cubic-bezier(.2,1.5,.4,1) both;}
 .stk-banner{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,rgba(198,12,48,.96),rgba(140,8,34,.96));border:2px solid #ffd23f;border-radius:12px;padding:10px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:stk-slam .45s cubic-bezier(.2,1.5,.4,1) both;max-width:92%;}
 .stk-banner-main{font-family:var(--font-oswald),sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(20px,5.2vw,30px);color:#fff;text-align:center;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.4);}
 .stk-banner-sub{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffe9a0;text-align:center;}
@@ -710,6 +778,7 @@ html:not(.dark) .stk-mute{color:#1f3350;background:rgba(0,0,0,.05);border-color:
 html:not(.dark) .stk-mute:hover{background:rgba(0,0,0,.1);}
 
 @keyframes stk-fade{from{opacity:0}to{opacity:1}}
+@keyframes stk-toast{0%{opacity:0;transform:translateY(-16px) scale(.92)}9%{opacity:1;transform:translateY(0) scale(1)}80%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.98)}}
 @keyframes stk-pop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
 @keyframes stk-slam{0%{opacity:0;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}
 @keyframes stk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-2deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}

@@ -95,6 +95,12 @@ export default async function AdminPage() {
             Ice Cream Mode
           </Link>
           <Link
+            href="/ice-cream-stack"
+            className="rounded-md border border-espn px-6 py-2 font-display uppercase tracking-widest text-espn transition-colors hover:bg-espn hover:text-white"
+          >
+            Ice Cream Stack
+          </Link>
+          <Link
             href="/neighborhood"
             className="rounded-md border border-espn px-6 py-2 font-display uppercase tracking-widest text-espn transition-colors hover:bg-espn hover:text-white"
           >

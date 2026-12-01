@@ -748,7 +748,7 @@ const CSS = `
 .stk-btn-red:hover{background:#e01339;}
 
 /* milestone */
-.stk-milestone{flex-direction:column;gap:8px;justify-content:flex-start;padding-top:6%;animation:stk-toast 1.8s ease forwards;}
+.stk-milestone{flex-direction:column;gap:8px;justify-content:flex-end;padding-bottom:12%;animation:stk-toast 1.8s ease forwards;}
 .stk-mike{width:40%;max-width:180px;height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55));animation:stk-pop .5s cubic-bezier(.2,1.5,.4,1) both;}
 .stk-banner{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(180deg,rgba(198,12,48,.96),rgba(140,8,34,.96));border:2px solid #ffd23f;border-radius:12px;padding:10px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:stk-slam .45s cubic-bezier(.2,1.5,.4,1) both;max-width:92%;}
 .stk-banner-main{font-family:var(--font-oswald),sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(20px,5.2vw,30px);color:#fff;text-align:center;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.4);}
